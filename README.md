@@ -1,68 +1,65 @@
-# Pokedex Manager 3000
+# Pokédex Manager
 
-> **"Gotta store 'em all (in a BST)!"** – Some random Oak guy
+This repository contains the **sixth exercise** for the Introduction to Computer Science course at **Bar-Ilan University**. The project is a C console application for managing Pokémon collections (Pokédexes) and practicing core data structures and algorithms.
 
-Welcome to **Pokedex Manager 3000**, a thrilling console-based system for:
+## What it does
 
-- Creating your own Pokémon trainers (Owners),
-- Assigning them a majestic BST (Binary Search Tree) of Pokémon,
-- Doing epic fights, evolutions, merges, or just lazing around with your fuzzy data structures.
+- Creates multiple named Pokédexes, each with a starter Pokémon.
+- Adds, releases, evolves, and compares Pokémon in a Pokédex.
+- Displays Pokémon using breadth-first, pre-order, in-order, post-order, or alphabetical traversal.
+- Merges two Pokédexes and manages owners in a circular doubly linked list.
+- Deletes and sorts Pokédex owners, and prints owners by traversing the circular list.
 
-## Features That'll Blow Your Mind
+Each Pokédex is stored as a binary search tree ordered by Pokémon ID. Pokémon records are provided by the exercise implementation in `ex6.c` and `ex6.h`.
 
-- **New Pokedex Creation**  
-  Because what is life without a brand-new Bulbasaur or Charmander?
+## Requirements
 
-- **Fight!**  
-  Let your creatures settle scores. Or watch them tie. It's all about the 1.5×Attack + 1.2×HP, baby!
+- A C compiler that supports C11 (for example, GCC or Clang)
+- CMake 3.29 or newer, if using the CMake build
 
-- **Evolutions**  
-  We keep it simple: ID + 1 is the next step. Magic? Possibly. But who are we to question Pokémon logic?
+## Build and run
 
-- **Merging**  
-  Two owners walk into a bar; only one walks out –– with both Pokedexes combined. The other is “mysteriously” gone afterward.
+### With CMake
 
-- **Circular Linked List**  
-  Because life is a circle. Also because we want you to practice. You can loop around and around the owners like a carnival ride.
+From the project directory:
 
-## Getting Started
+```sh
+cmake -S . -B build
+cmake --build build
+```
 
-1. **Compile**  
-   Use your favorite modern or ancient build tools. Something like:
-   gcc -Wall -Wextra -Werror -g -std=c99 ex6.c -o ex6
-   Or pray to the compiler gods that everything runs.
+Run the resulting executable:
 
-2. **Run**  
-valgrind ./ex6 < input.txt
+- Windows: `.\build\Debug\ex6.exe` (Visual Studio generator) or `.\build\ex6.exe` (for example, Ninja)
+- Linux/macOS: `./build/ex6`
 
-Then follow the prompts. 
-- Enter owners’ names,
-- Insert Pokémon,
-- Evolve them or make them brawl in the ring,
-- Or do a fancy merge and watch an entire owner vanish from existence!
+### Directly with GCC or Clang
 
-3. **Exit**  
-At any time, use the “Exit” option. The program will say a final goodbye. Possibly weeping in the background.
+```sh
+gcc -std=c11 -Wall -Wextra -pedantic ex6.c -o ex6
+```
 
-## FAQ (Fancifully Asked Questions)
+Run `./ex6` on Linux/macOS or `.\ex6.exe` on Windows. The program is interactive; select actions from the menus and enter the requested values.
 
-**Q: Where did my second owner go after merging?**  
-A: The second owner is very tired from the BFS copying process and took a permanent nap. No tears, only data structure serenity.
+## Sample input
 
-**Q: What if I have leftover \r from ancient times?**  
-A: Fear not, we have trimmed them! Or at least, we have a cunning plan to handle CRLF. 
+`input.txt` contains sample menu input for testing. To feed it to the program:
 
-**Q: Why can’t I see the source code magic?**  
-A: This project is about learning. We want you to focus on your own approach and watch out for BST illusions and pointers.  
-   But if you really want, here is a youtube video that solves the excercise step by step: https://www.youtube.com/watch?v=dQw4w9WgXcQ&ab
+```sh
+./build/ex6 < input.txt
+```
 
-**Q: Does the code leak memory?**  
-A: We sure tried our best.
+On Windows, use the path to the executable produced by your selected CMake generator, for example:
 
-## Final Notes
-- **Disclaimer**: No real Pokémon were harmed.  
-- **Pro Tip**: Don’t feed your Bulbasaur after midnight. 
-- **Have Fun**: Tinker with merges, do fights, test extremes. Explore the labyrinth of pointers!
+```powershell
+.\build\Debug\ex6.exe < input.txt
+```
 
-That’s all, folks. Jump in, compile, and see if you can **destroy** your data structures in ways we never imagined. Good luck!
+## Project files
 
+- `ex6.c` — application logic and menu operations.
+- `ex6.h` — data structures, Pokémon data declarations, and function prototypes.
+- `CMakeLists.txt` — CMake build configuration.
+- `input.txt` — sample interactive input.
+
+This is coursework for learning purposes. Follow your course's collaboration and submission guidelines when using or sharing the code.

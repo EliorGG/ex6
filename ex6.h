@@ -1,6 +1,9 @@
 #ifndef EX6_H
 #define EX6_H
-
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 
 typedef enum
@@ -38,6 +41,7 @@ typedef struct PokemonData
     EvolutionStatus CAN_EVOLVE;
 } PokemonData;
 
+
 // Binary Tree Node (for Pokédex)
 typedef struct PokemonNode
 {
@@ -57,6 +61,7 @@ typedef struct OwnerNode
 
 // Global head pointer for the linked list of owners
 OwnerNode *ownerHead = NULL;
+
 
 /* ------------------------------------------------------------
    1) Safe Input + Utility
@@ -110,7 +115,7 @@ const char *getTypeName(PokemonType type);
  * @return newly allocated PokemonNode*
  * Why we made it: We need a standard way to allocate BST nodes.
  */
-PokemonNode *createPokemonNode(const PokemonData *data);
+PokemonNode *createPokemonNode(int pokemonID);
 
 /**
  * @brief Create an OwnerNode for the circular owners list.
@@ -119,7 +124,7 @@ PokemonNode *createPokemonNode(const PokemonData *data);
  * @return newly allocated OwnerNode*
  * Why we made it: Each user is represented as an OwnerNode.
  */
-OwnerNode *createOwner(char *ownerName, PokemonNode *starter);
+OwnerNode *createOwner(char *ownerName, PokemonNode *starter);//dont useful
 
 /**
  * @brief Free one PokemonNode (including name).
@@ -153,16 +158,16 @@ void freeOwnerNode(OwnerNode *owner);
  * @return updated BST root
  * Why we made it: Standard BST insertion ignoring duplicates.
  */
-PokemonNode *insertPokemonNode(PokemonNode *root, PokemonNode *newNode);
+//also gets the owner to change the main root if needed
+void insertPokemonNode(PokemonNode *root, PokemonNode *newNode,OwnerNode *owner);
 
 /**
  * @brief BFS search for a Pokemon by ID in the BST.
  * @param root BST root
  * @param id ID to find
  * @return pointer to found node or NULL
- * Why we made it: BFS ensures we find nodes even in an unbalanced tree.
  */
-PokemonNode *searchPokemonBFS(PokemonNode *root, int id);
+PokemonNode *searchPokemonDFS(PokemonNode *root, int id);
 
 /**
  * @brief Remove node from BST by ID if found (BST removal logic).
@@ -171,16 +176,17 @@ PokemonNode *searchPokemonBFS(PokemonNode *root, int id);
  * @return updated BST root
  * Why we made it: We handle special cases of a BST remove (0,1,2 children).
  */
-PokemonNode *removeNodeBST(PokemonNode *root, int id);
+//The action receives a cell to delete and returns who the parent should vote for in its place.
+PokemonNode *removeNodeBST(PokemonNode *root);
 
 /**
  * @brief Combine BFS search + BST removal to remove Pokemon by ID.
  * @param root BST root
  * @param id the ID to remove
- * @return updated BST root
  * Why we made it: BFS confirms existence, then removeNodeBST does the removal.
  */
-PokemonNode *removePokemonByID(PokemonNode *root, int id);
+//Returns true if the link we wanted to delete was found and false if not.
+int removePokemonByID(OwnerNode* owner,PokemonNode* root, int id);
 
 /* ------------------------------------------------------------
    4) Generic BST Traversals (Function Pointers)
@@ -233,21 +239,13 @@ void printPokemonNode(PokemonNode *node);
 /* ------------------------------------------------------------
    5) Display Methods (BFS, Pre, In, Post, Alphabetical)
    ------------------------------------------------------------ */
-
 typedef struct
 {
     PokemonNode **nodes;
     int size;
-    int capacity;
 } NodeArray;
 
-/**
- * @brief Initialize a NodeArray with given capacity.
- * @param na pointer to NodeArray
- * @param cap initial capacity
- * Why we made it: We store pointers to PokemonNodes for alphabetical sorting.
- */
-void initNodeArray(NodeArray *na, int cap);
+
 
 /**
  * @brief Add a PokemonNode pointer to NodeArray, realloc if needed.
@@ -265,14 +263,6 @@ void addNode(NodeArray *na, PokemonNode *node);
  */
 void collectAll(PokemonNode *root, NodeArray *na);
 
-/**
- * @brief Compare function for qsort (alphabetical by node->data->name).
- * @param a pointer to a pointer to PokemonNode
- * @param b pointer to a pointer to PokemonNode
- * @return -1, 0, or +1
- * Why we made it: Sorting by name for alphabetical display.
- */
-int compareByNameNode(const void *a, const void *b);
 
 /**
  * @brief BFS is nice, but alphabetical means we gather all nodes, sort by name, then print.
@@ -281,33 +271,7 @@ int compareByNameNode(const void *a, const void *b);
  */
 void displayAlphabetical(PokemonNode *root);
 
-/**
- * @brief BFS user-friendly display (level-order).
- * @param root BST root
- * Why we made it: Quick listing in BFS order.
- */
-void displayBFS(PokemonNode *root);
 
-/**
- * @brief Pre-order user-friendly display (Root->Left->Right).
- * @param root BST root
- * Why we made it: Another standard traversal for demonstration.
- */
-void preOrderTraversal(PokemonNode *root);
-
-/**
- * @brief In-order user-friendly display (Left->Root->Right).
- * @param root BST root
- * Why we made it: Good for sorted output by ID if the tree is a BST.
- */
-void inOrderTraversal(PokemonNode *root);
-
-/**
- * @brief Post-order user-friendly display (Left->Right->Root).
- * @param root BST root
- * Why we made it: Another standard traversal pattern.
- */
-void postOrderTraversal(PokemonNode *root);
 
 /* ------------------------------------------------------------
    6) Pokemon-Specific
@@ -416,7 +380,7 @@ void openPokedexMenu(void);
  * @brief Delete an entire Pokedex (owner) from the list.
  * Why we made it: Let user pick which Pokedex to remove and free everything.
  */
-void deletePokedex(void);
+void deletePokedex();
 
 /**
  * @brief Merge the second owner's Pokedex into the first, then remove the second owner.
@@ -453,6 +417,22 @@ void freeAllOwners(void);
  * Why we made it: Our top-level UI that keeps the user engaged until they exit.
  */
 void mainMenu(void);
+
+//creating new structs for the queue(for BFS)
+typedef struct PokemonQueueNode{
+ PokemonNode  *binNode;
+ struct PokemonQueueNode *next;
+}PokemonQueueNode;
+
+typedef struct PokemonQueue {
+ PokemonQueueNode *rear,*front;
+}PokemonQueue;
+//allotting empty queue and return the pointer
+PokemonQueue *createQueue();
+//Inserts the received link into the received queue
+void enQueue(PokemonNode *binNode,PokemonQueue *queue);
+//Deletes the first one from the queue and returns it
+PokemonNode *deQueue(PokemonQueue *queue);
 
 // Array of Pokemon data
 static const PokemonData pokedex[] = {
